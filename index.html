@@ -27,6 +27,10 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #
 <div class="tabs"><button onclick="setF('all')" id="f-all">எல்லாரும்</button><button onclick="setF('due')" id="f-due">கடன் இருக்கு</button><button onclick="setF('settled')" id="f-settled">முடிந்தது</button></div>
 <div id="list"></div></div>
 
+<div class="page" id="p-add"><h1>➕ புது பதிவு</h1>
+<input id="an" placeholder="வாடிக்கையாளர் பெயர்"><input id="ap" placeholder="தொலைபேசி எண்"><input id="aa" type="number" placeholder="தொகை ₹">
+<p><button onclick="addForm('kadan')">கடன் கொடுத்தேன்</button> <button class="green" onclick="addForm('varavu')">வரவு வந்தது</button></p>
+<p><button class="dark" onclick="voiceEntry()">🎤 குரலில் சொல்லு</button></p></div>
 
 <div class="page" id="p-history"><h1>🕘 வரலாறு</h1><div id="recent"></div>
 <h3>☁️ காப்பு (Backup)</h3><p>Google உள்நுழைவு விருப்பம் தான். இல்லாமலும் பயன்படுத்தலாம்.</p>
@@ -37,6 +41,7 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #
 <h3>தினசரி / வாரம் / மாதம் அறிக்கை</h3><div id="report"></div></div>
 
 <nav class="bottom">
+<button onclick="show('add',this)">➕ சேர்</button>
 <button class="on" onclick="show('home',this)">🏠 முகப்பு</button>
 <button onclick="show('history',this)">🕘 வரலாறு</button>
 <button onclick="show('analysis',this)">📊 பகுப்பாய்வு</button>
