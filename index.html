@@ -54,7 +54,7 @@ function save(){localStorage.setItem('kadan',JSON.stringify(data))}
 function setF(f){filter=f;render()}
 function undo(){if(data.length&&confirm('கடைசி பதிவை தவிர்க்கலாமா?')){data.shift();save();render()}}
 function resetAll(){if(confirm('எல்லாம் மீட்டமைக்கலாமா?')){data=[];save();render()}}
-function addEntry(type,name='',phone='',amount=''){name=name||prompt('வாடிக்கையாளர் பெயர்');if(!name)return;phone=phone||prompt('தொலைபேசி எண்')||'';amount=amount||+prompt('தொகை ₹');if(!amount)return;data.unshift({name,phone,amount:+amount,type,date:new Date().toISOString()});save();render()}
+function addEntry(type,name='',phone='',amount=''){name=name||prompt('வாடிக்கையாளர் பெயர்');if(!name)return;phone=phone||prompt('தொலைபேசி எண்')||'';amount=amount||+prompt('தொகை ₹');if(!amount)return;data.unshift({name,phone,amount:+amount,type,date:new Date().toISOString()});save();render();showTick(name,amount,type)}
 function addForm(type){addEntry(type,document.getElementById('an').value,document.getElementById('ap').value,+document.getElementById('aa').value)}
 function voiceEntry(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('குரல் இந்த browser-ல் இல்லை');return}let r=new SR();r.lang='ta-IN';r.onresult=e=>{let t=e.results[0][0].transcript;alert('நீங்கள் சொன்னது: '+t);let amt=(t.match(/\d+/)||[])[0];let type=/வரவு|வந்த|varavu/i.test(t)?'varavu':'kadan';let name=t.replace(/\d+/g,'').trim().split(' ')[0]||'வாடிக்கையாளர்';addEntry(type,name,'',amt)};r.start()}
 function balances(){let m={};data.forEach(e=>{m[e.name]=m[e.name]||{name:e.name,phone:e.phone,bal:0};m[e.name].bal+=e.type=='kadan'?e.amount:-e.amount;if(e.phone)m[e.name].phone=e.phone});return Object.values(m)}
@@ -70,5 +70,6 @@ document.getElementById('report').innerHTML=[['தினசரி',1],['வா�
 document.getElementById('recent').innerHTML=data.map(e=>'<div class="row"><div><b>'+e.name+'</b><br>'+(e.phone||'')+' · '+(e.type=='kadan'?'கடன்':'வரவு')+' · '+new Date(e.date).toLocaleString('ta-IN')+'</div><div class="'+(e.type=='kadan'?'plus':'minus')+'">'+(e.type=='kadan'?'+':'−')+'₹'+e.amount.toLocaleString('en-IN')+'</div></div>').join('')||'<p>வரலாறு இல்லை</p>'}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='kadan-backup.json';a.click()}
 function restore(){let f=document.getElementById('file');f.onchange=()=>{f.files[0].text().then(t=>{data=JSON.parse(t);save();render();alert('மீட்டெடுக்கப்பட்டது')})};f.click()}
+function showTick(name,amount,type){let d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:200';d.innerHTML='<div style="background:#fff;border-radius:24px;padding:30px;text-align:center"><div style="font-size:70px;color:#10b981">✅</div><h2>சேர்க்கப்பட்டது!</h2><p>'+name+' · ₹'+amount+' · '+(type=='kadan'?'கடன்':'வரவு')+'</p></div>';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 render();
 </script></body></html>
