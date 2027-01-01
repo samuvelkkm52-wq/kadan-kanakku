@@ -32,7 +32,7 @@ input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #
 <p><button onclick="addForm('kadan')">கடன் கொடுத்தேன்</button> <button class="green" onclick="addForm('varavu')">வரவு வந்தது</button></p>
 <p><button class="dark" onclick="voiceEntry()">🎤 குரலில் சொல்லு</button></p></div>
 
-<div class="page" id="p-history"><h1>🕘 வரலாறு</h1><div id="recent"></div>
+<div class="page" id="p-history"><h1>🕘 வரலாறு</h1><div id="histchart"></div><div id="recent"></div>
 <h3>☁️ காப்பு (Backup)</h3><p>Google உள்நுழைவு விருப்பம் தான். இல்லாமலும் பயன்படுத்தலாம்.</p>
 <p><button class="dark" onclick="backup()">காப்பு எடு</button> <button class="light" onclick="restore()">மீட்டெடு</button></p>
 <input type="file" id="file" accept=".json" style="display:none"></div>
@@ -67,6 +67,8 @@ document.getElementById('list').innerHTML=list.map(c=>'<div class="row"><div><b>
 let wk=sum(7,'kadan'),wv=sum(7,'varavu'),mx=Math.max(wk,wv,1);
 document.getElementById('chart').innerHTML='கடன் கொடுத்தது ₹'+wk.toLocaleString('en-IN')+'<div class="bar2" style="width:'+(wk/mx*100)+'%"></div>வரவு வந்தது ₹'+wv.toLocaleString('en-IN')+'<div class="bar" style="width:'+(wv/mx*100)+'%"></div>';
 document.getElementById('report').innerHTML=[['தினசரி',1],['வாரம்',7],['மாதம்',30]].map(([n,d])=>'<div class="row"><b>'+n+'</b><span>கடன் ₹'+sum(d,'kadan').toLocaleString('en-IN')+' · வரவு ₹'+sum(d,'varavu').toLocaleString('en-IN')+'</span></div>').join('');
+let hd=data.slice(0,7),hmx=Math.max(...hd.map(e=>e.amount),1);
+document.getElementById('histchart').innerHTML=hd.map(e=>'<div style="margin:6px 0">'+e.name+' ₹'+e.amount.toLocaleString('en-IN')+'<div class="'+(e.type=='kadan'?'bar2':'bar')+'" style="width:'+(e.amount/hmx*100)+'%"></div></div>').join('');
 document.getElementById('recent').innerHTML=data.map(e=>'<div class="row"><div><b>'+e.name+'</b><br>'+(e.phone||'')+' · '+(e.type=='kadan'?'கடன்':'வரவு')+' · '+new Date(e.date).toLocaleString('ta-IN')+'</div><div class="'+(e.type=='kadan'?'plus':'minus')+'">'+(e.type=='kadan'?'+':'−')+'₹'+e.amount.toLocaleString('en-IN')+'</div></div>').join('')||'<p>வரலாறு இல்லை</p>'}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='kadan-backup.json';a.click()}
 function restore(){let f=document.getElementById('file');f.onchange=()=>{f.files[0].text().then(t=>{data=JSON.parse(t);save();render();alert('மீட்டெடுக்கப்பட்டது')})};f.click()}
