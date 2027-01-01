@@ -1,1 +1,69 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kadan Kanakku</title><style>body{font-family:system-ui,sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#122}h1{margin:0}.card{background:#0b2e25;color:#fff;border-radius:20px;padding:20px;margin:16px 0}.big{font-size:42px;font-weight:800}button{background:#f59e0b;border:0;padding:14px 18px;border-radius:14px;font-weight:700;cursor:pointer}.green{background:#10b981;color:#fff}input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}.row{background:#fff;padding:14px;border-radius:14px;margin:8px 0;display:flex;justify-content:space-between}.plus{color:#b45309;font-weight:800}.minus{color:#059669;font-weight:800}.tabs button{background:#fff;margin-right:8px}.tabs .on{background:#0b2e25;color:#fff}</style></head><body><h1>Kadan Kanakku</h1><p><button onclick="undo()">↩ Kadaisi Undo</button> <button onclick="history.back()">← Pazhaya Page</button> <button onclick="location.reload()">⟳ Fresh Start</button></p><div class="card"><div>Total Kadan Varavendiyadhu</div><div class="big" id="total">₹0</div><div id="today"></div><p><button onclick="addEntry('kadan')">+ Kadan Podu</button> <button class="green" onclick="addEntry('varavu')">+ Varavu Podu</button></p></div><input id="q" placeholder="Search name / phone" oninput="render()"><div class="tabs"><button onclick="setF('all')" id="f-all">Ellarum</button><button onclick="setF('due')" id="f-due">Kadan Irukku</button><button onclick="setF('settled')" id="f-settled">Settled</button></div><div id="list"></div><h3>Recent Entries</h3><div id="recent"></div><script>let data=JSON.parse(localStorage.getItem('kadan')||'[]'),filter='all';function undo(){if(data.length&&confirm("Kadaisi entry undo pannalama?")){data.shift();save();render()}}function save(){localStorage.setItem('kadan',JSON.stringify(data))}function setF(f){filter=f;render()}function addEntry(type){let name=prompt('Customer name');if(!name)return;let phone=prompt('Phone number')||'';let amount=+prompt('Amount ₹');if(!amount)return;data.unshift({name,phone,amount,type,date:new Date().toISOString()});save();render()}function balances(){let m={};data.forEach(e=>{m[e.name]=m[e.name]||{name:e.name,phone:e.phone,bal:0};m[e.name].bal+=e.type=='kadan'?e.amount:-e.amount;if(e.phone)m[e.name].phone=e.phone});return Object.values(m)}function render(){let b=balances(),total=b.reduce((s,c)=>s+Math.max(c.bal,0),0);document.getElementById('total').textContent='₹'+total.toLocaleString('en-IN');let today=new Date().toDateString(),tv=0,tk=0;data.forEach(e=>{if(new Date(e.date).toDateString()==today){e.type=='varavu'?tv+=e.amount:tk+=e.amount}});document.getElementById('today').textContent='Innaikku Vanthadhu +₹'+tv.toLocaleString('en-IN')+' · Innaikku Kadan Kuduthadhu −₹'+tk.toLocaleString('en-IN');['all','due','settled'].forEach(f=>document.getElementById('f-'+f).className=filter==f?'on':'');let q=document.getElementById('q').value.toLowerCase();let list=b.filter(c=>(filter=='all'||(filter=='due'&&c.bal>0)||(filter=='settled'&&c.bal<=0))&&(c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)));document.getElementById('list').innerHTML=list.map(c=>'<div class="row"><div><b>'+c.name+'</b><br>'+(c.phone||'')+'</div><div class="'+(c.bal>0?'plus':'minus')+'">₹'+c.bal.toLocaleString('en-IN')+'</div></div>').join('')||'<p>Yaaru illa</p>';document.getElementById('recent').innerHTML=data.slice(0,20).map(e=>'<div class="row"><div><b>'+e.name+'</b><br>'+(e.type=='kadan'?'Kadan':'Varavu')+' · '+new Date(e.date).toLocaleDateString('en-IN')+'</div><div class="'+(e.type=='kadan'?'plus':'minus')+'">'+(e.type=='kadan'?'+':'−')+'₹'+e.amount.toLocaleString('en-IN')+'</div></div>').join('')}render()</script></body></html>
+<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>கடன் கணக்கு</title><style>
+body{font-family:system-ui,sans-serif;background:#eef3f0;margin:0;padding:16px 16px 90px;color:#122}
+#splash{position:fixed;inset:0;background:linear-gradient(160deg,#06231c,#0b2e25);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99}
+#splash h1{font-size:46px;margin:0}#splash p{color:#fbbf24}
+.card{background:#0b2e25;color:#fff;border-radius:22px;padding:20px;margin:14px 0}
+.big{font-size:42px;font-weight:800}button{background:#f59e0b;border:0;padding:13px 16px;border-radius:14px;font-weight:700;cursor:pointer}
+.green{background:#10b981;color:#fff}.dark{background:#0b2e25;color:#fff}.light{background:#fff}
+input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ccc;box-sizing:border-box}
+.row{background:#fff;padding:14px;border-radius:14px;margin:8px 0;display:flex;justify-content:space-between}
+.plus{color:#b45309;font-weight:800}.minus{color:#059669;font-weight:800}
+.tabs button{background:#fff;margin:4px}.tabs .on{background:#0b2e25;color:#fff}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#0b2e25;display:flex;z-index:50}
+.bottom button{flex:1;background:transparent;color:#fff;border-radius:0;padding:16px 4px;font-size:15px}
+.bottom button.on{background:#f59e0b;color:#122}
+.page{display:none}.page.on{display:block;animation:slide .35s}
+@keyframes slide{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.bar{height:22px;background:#10b981;border-radius:8px;margin:5px 0}.bar2{height:22px;background:#f59e0b;border-radius:8px;margin:5px 0}
+</style></head><body>
+<div id="splash"><h1>கடன் கணக்கு</h1><p>கடை கடன் எளிதாக நிர்வகிக்கலாம்</p></div>
+
+<div class="page on" id="p-home">
+<h1>கடன் கணக்கு <small>v2</small></h1>
+<p><button class="light" onclick="undo()">↩ செயல் தவிர்</button> <button class="light" onclick="resetAll()">⟳ மீட்டமை</button> <button class="dark" onclick="voiceEntry()">🎤 குரல் பதிவு</button></p>
+<div class="card"><div>மொத்தம் வரவேண்டிய கடன்</div><div class="big" id="total">₹0</div><div id="today"></div>
+<p><button onclick="addEntry('kadan')">+ கடன் போடு</button> <button class="green" onclick="addEntry('varavu')">+ வரவு போடு</button></p></div>
+<input id="q" placeholder="பெயர் / தொலைபேசி தேடு" oninput="render()">
+<div class="tabs"><button onclick="setF('all')" id="f-all">எல்லாரும்</button><button onclick="setF('due')" id="f-due">கடன் இருக்கு</button><button onclick="setF('settled')" id="f-settled">முடிந்தது</button></div>
+<div id="list"></div></div>
+
+
+<div class="page" id="p-history"><h1>🕘 வரலாறு</h1><div id="recent"></div>
+<h3>☁️ காப்பு (Backup)</h3><p>Google உள்நுழைவு விருப்பம் தான். இல்லாமலும் பயன்படுத்தலாம்.</p>
+<p><button class="dark" onclick="backup()">காப்பு எடு</button> <button class="light" onclick="restore()">மீட்டெடு</button></p>
+<input type="file" id="file" accept=".json" style="display:none"></div>
+
+<div class="page" id="p-analysis"><h1>📊 பகுப்பாய்வு</h1><div id="chart"></div>
+<h3>தினசரி / வாரம் / மாதம் அறிக்கை</h3><div id="report"></div></div>
+
+<nav class="bottom">
+<button class="on" onclick="show('home',this)">🏠 முகப்பு</button>
+<button onclick="show('history',this)">🕘 வரலாறு</button>
+<button onclick="show('analysis',this)">📊 பகுப்பாய்வு</button>
+</nav>
+<script>
+setTimeout(()=>document.getElementById('splash').style.display='none',3000);
+let data=JSON.parse(localStorage.getItem('kadan')||'[]'),filter='all';
+function show(p,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById('p-'+p).classList.add('on');document.querySelectorAll('.bottom button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');render()}
+function save(){localStorage.setItem('kadan',JSON.stringify(data))}
+function setF(f){filter=f;render()}
+function undo(){if(data.length&&confirm('கடைசி பதிவை தவிர்க்கலாமா?')){data.shift();save();render()}}
+function resetAll(){if(confirm('எல்லாம் மீட்டமைக்கலாமா?')){data=[];save();render()}}
+function addEntry(type,name='',phone='',amount=''){name=name||prompt('வாடிக்கையாளர் பெயர்');if(!name)return;phone=phone||prompt('தொலைபேசி எண்')||'';amount=amount||+prompt('தொகை ₹');if(!amount)return;data.unshift({name,phone,amount:+amount,type,date:new Date().toISOString()});save();render()}
+function addForm(type){addEntry(type,document.getElementById('an').value,document.getElementById('ap').value,+document.getElementById('aa').value)}
+function voiceEntry(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('குரல் இந்த browser-ல் இல்லை');return}let r=new SR();r.lang='ta-IN';r.onresult=e=>{let t=e.results[0][0].transcript;alert('நீங்கள் சொன்னது: '+t);let amt=(t.match(/\d+/)||[])[0];let type=/வரவு|வந்த|varavu/i.test(t)?'varavu':'kadan';let name=t.replace(/\d+/g,'').trim().split(' ')[0]||'வாடிக்கையாளர்';addEntry(type,name,'',amt)};r.start()}
+function balances(){let m={};data.forEach(e=>{m[e.name]=m[e.name]||{name:e.name,phone:e.phone,bal:0};m[e.name].bal+=e.type=='kadan'?e.amount:-e.amount;if(e.phone)m[e.name].phone=e.phone});return Object.values(m)}
+function sum(days,type){let cut=Date.now()-days*864e5;return data.filter(e=>e.type==type&&new Date(e.date)>cut).reduce((s,e)=>s+e.amount,0)}
+function render(){let b=balances(),total=b.reduce((s,c)=>s+Math.max(c.bal,0),0);document.getElementById('total').textContent='₹'+total.toLocaleString('en-IN');
+document.getElementById('today').textContent='இன்று வந்தது +₹'+sum(1,'varavu').toLocaleString('en-IN')+' · இன்று கடன் கொடுத்தது −₹'+sum(1,'kadan').toLocaleString('en-IN');
+['all','due','settled'].forEach(f=>document.getElementById('f-'+f).className=filter==f?'on':'');
+let q=document.getElementById('q').value.toLowerCase();let list=b.filter(c=>(filter=='all'||(filter=='due'&&c.bal>0)||(filter=='settled'&&c.bal<=0))&&(c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)));
+document.getElementById('list').innerHTML=list.map(c=>'<div class="row"><div><b>'+c.name+'</b><br>'+(c.phone||'')+'</div><div class="'+(c.bal>0?'plus':'minus')+'">₹'+c.bal.toLocaleString('en-IN')+'</div></div>').join('')||'<p>யாரும் இல்லை</p>';
+let wk=sum(7,'kadan'),wv=sum(7,'varavu'),mx=Math.max(wk,wv,1);
+document.getElementById('chart').innerHTML='கடன் கொடுத்தது ₹'+wk.toLocaleString('en-IN')+'<div class="bar2" style="width:'+(wk/mx*100)+'%"></div>வரவு வந்தது ₹'+wv.toLocaleString('en-IN')+'<div class="bar" style="width:'+(wv/mx*100)+'%"></div>';
+document.getElementById('report').innerHTML=[['தினசரி',1],['வாரம்',7],['மாதம்',30]].map(([n,d])=>'<div class="row"><b>'+n+'</b><span>கடன் ₹'+sum(d,'kadan').toLocaleString('en-IN')+' · வரவு ₹'+sum(d,'varavu').toLocaleString('en-IN')+'</span></div>').join('');
+document.getElementById('recent').innerHTML=data.map(e=>'<div class="row"><div><b>'+e.name+'</b><br>'+(e.phone||'')+' · '+(e.type=='kadan'?'கடன்':'வரவு')+' · '+new Date(e.date).toLocaleString('ta-IN')+'</div><div class="'+(e.type=='kadan'?'plus':'minus')+'">'+(e.type=='kadan'?'+':'−')+'₹'+e.amount.toLocaleString('en-IN')+'</div></div>').join('')||'<p>வரலாறு இல்லை</p>'}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='kadan-backup.json';a.click()}
+function restore(){let f=document.getElementById('file');f.onchange=()=>{f.files[0].text().then(t=>{data=JSON.parse(t);save();render();alert('மீட்டெடுக்கப்பட்டது')})};f.click()}
+render();
+</script></body></html>
